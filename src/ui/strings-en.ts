@@ -13,7 +13,7 @@ export const en: Strings = {
       { title: 'A video with a time seal', text: 'You record a video with your phone or laptop camera. Zasechka puts a dated seal on it.' },
       { title: 'The seal cannot be faked', text: 'It is kept in the Bitcoin blockchain. Nobody can change the date: not you, not us, not anyone else.' },
       { title: 'Anyone can check it years later', text: 'You show the recording, and in a minute the checker sees when it was made and that nothing was changed.' },
-      { title: 'Only you can see it', text: 'The video is encrypted right on your device. We have no server, and only your key can open the recording.' },
+      { title: 'You keep the video', text: 'After recording, Zasechka gives you a locked file. You put it in cloud storage, Telegram or on a USB drive. We have no server, and only your key can open the file.' },
     ],
     usesTitle: 'For example',
     uses: ['your opinion', 'a witness account', 'credit for an idea', 'a promise'],
@@ -97,7 +97,7 @@ export const en: Strings = {
   rec: {
     title: 'New recording',
     askTitle: 'Turn on the camera',
-    askText: 'The video does not go to the internet. It is encrypted while you record.',
+    askText: 'The video does not go to the internet. It is locked while you record, and then you save it as a file.',
     askButton: 'Turn on camera',
     denied: 'Camera access is blocked.',
     deniedIos: 'Open Settings → Safari → Camera and Microphone, and choose Allow. Then reload the page.',
@@ -129,8 +129,8 @@ export const en: Strings = {
   },
 
   save: {
-    title: 'Save the file',
-    text: 'The file is locked with your key, so you can keep it anywhere. Two places are better than one.',
+    title: 'Keep the video',
+    text: 'Zasechka does not store the video for you. Save the file: it is locked with your key, so you can keep it anywhere, ideally in two places. When you need it, open it here with your key and send it to whoever checks it.',
     where: 'Cloud storage, Saved Messages in Telegram, a USB drive. Afterwards it is best to delete the file from your downloads folder.',
     download: 'Save to device',
     share: 'Send…',

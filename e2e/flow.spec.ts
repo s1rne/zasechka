@@ -63,7 +63,7 @@ test('key, record, save, open, check', async ({ page }, info) => {
   await expect(page.getByText('Файл заперт вашим ключом')).toBeVisible({ timeout: 40_000 })
   await shot(page, '11-rec-sealed')
 
-  await expect(page.getByRole('heading', { name: 'Сохраните файл' })).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByRole('heading', { name: 'Сохраните видео к себе' })).toBeVisible({ timeout: 10_000 })
   await shot(page, '12-save')
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Сохранить на устройство' }).click()])
   const agePath = info.outputPath(dl.suggestedFilename())

@@ -75,13 +75,16 @@ export function artVerify(label: string): El {
 
 export function artPrivate(label: string): El {
   return frame(label,
-    phone(66, 14, 100, 172,
-      svg('rect', { x: 98, y: 92, width: 36, height: 30, rx: 6, class: 'a-lock' }),
-      svg('path', { d: 'M105 92v-9a11 11 0 0 1 22 0v9', ...line('a-stamp-line') }),
+    phone(40, 14, 100, 172,
+      svg('rect', { x: 72, y: 92, width: 36, height: 30, rx: 6, class: 'a-lock' }),
+      svg('path', { d: 'M79 92v-9a11 11 0 0 1 22 0v9', ...line('a-stamp-line') }),
     ),
-    svg('path', { d: 'M206 88a20 20 0 0 1 38-6 16 16 0 1 1 8 30h-44a13 13 0 0 1-2-24z', class: 'a-cloud' }),
-    svg('path', { d: 'M196 66l70 62', ...line('a-bad') }),
-    svg('path', { d: 'M180 150h88', ...line('a-ink-dash') }),
+    svg('path', { d: 'M156 100h40', ...line('a-ink-dash') }),
+    svg('path', { d: 'M190 92l10 8-10 8', ...line('a-ink') }),
+    svg('path', { d: 'M214 54h50l18 18v84h-68z', class: 'a-body' }),
+    svg('path', { d: 'M264 54v18h18', ...line('a-ink') }),
+    svg('rect', { x: 232, y: 106, width: 32, height: 26, rx: 5, class: 'a-lock' }),
+    svg('path', { d: 'M238 106v-8a10 10 0 0 1 20 0v8', ...line('a-stamp-line') }),
   )
 }
 
