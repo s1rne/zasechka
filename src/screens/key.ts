@@ -1,6 +1,6 @@
 import { h, icon } from '../ui/dom.ts'
 import { app, download, fingerprint, go, isIos, page, progress, route } from '../app.ts'
-import { checkPhrase, generatePhrase, publicKeyFromSecret, secretKeyFromPhrase, suggest, PHRASE_LENGTH } from '../core/phrase.ts'
+import { checkPhrase, generatePhrase, publicKeyFromSecret, secretKeyFromPhrase, suggest, wordsFromText, PHRASE_LENGTH } from '../core/phrase.ts'
 import { WORDS } from '../core/words.ts'
 import { setSetting } from '../store.ts'
 
@@ -182,14 +182,36 @@ route(/^\/key\/done$/, () => {
   )
 })
 
-export function phraseInput(onChange?: (ok: boolean) => void): { el: HTMLElement; read: () => ReturnType<typeof checkPhrase>; count: () => number; clear: () => void } {
+export type PhraseInput = {
+  el: HTMLElement
+  read: () => ReturnType<typeof checkPhrase>
+  count: () => number
+  clear: () => void
+  fillText: (text: string) => boolean
+}
+
+export function phraseInput(onChange?: (ok: boolean) => void): PhraseInput {
   const S = app.S
   const inputs: HTMLInputElement[] = []
   const list = h('datalist', { id: 'zs-words' })
+  const changed = () => onChange?.(checkPhrase(inputs.map((x) => x.value)).ok)
   const fill = (from: number, words: string[]) => {
-    words.slice(0, PHRASE_LENGTH - from).forEach((w, i) => (inputs[from + i].value = w))
-    const next = inputs[Math.min(PHRASE_LENGTH - 1, from + words.length)]
-    next.focus()
+    words.slice(0, PHRASE_LENGTH - from).forEach((w, i) => {
+      inputs[from + i].value = w
+      inputs[from + i].classList.remove('bad')
+    })
+    inputs[Math.min(PHRASE_LENGTH - 1, from + words.length)].focus()
+    changed()
+  }
+  // A whole key starts from the first field wherever it was pasted.
+  const fillText = (text: string, from = 0) => {
+    const words = wordsFromText(text)
+    if (!words.length) return false
+    fill(words.length >= PHRASE_LENGTH ? 0 : from, words)
+    return true
+  }
+  const onPaste = (from: number) => (e: ClipboardEvent) => {
+    if (fillText(e.clipboardData?.getData('text') ?? '', from)) e.preventDefault()
   }
   const grid = h('ol', { class: 'words entry' })
   for (let i = 0; i < PHRASE_LENGTH; i++) {
@@ -204,13 +226,13 @@ export function phraseInput(onChange?: (ok: boolean) => void): { el: HTMLElement
       enterkeyhint: i === PHRASE_LENGTH - 1 ? 'done' : 'next',
       'aria-label': `${i + 1}`,
       on: {
+        paste: onPaste(i),
         input: () => {
-          const parts = input.value.trim().split(/[\s,.;]+/).filter(Boolean)
-          if (parts.length > 1) fill(i, parts)
+          if (/\s\S/.test(input.value.trim())) fillText(input.value, i)
           const hint = suggest(input.value, 6)
           list.replaceChildren(...hint.map((w) => h('option', { value: w })))
           input.classList.remove('bad')
-          onChange?.(checkPhrase(inputs.map((x) => x.value)).ok)
+          changed()
         },
         keydown: (e: KeyboardEvent) => {
           if (e.key === 'Enter' && i < PHRASE_LENGTH - 1) {
@@ -238,12 +260,15 @@ export function phraseInput(onChange?: (ok: boolean) => void): { el: HTMLElement
     placeholder: S.key.oneLine,
     'aria-label': S.key.oneLine,
     on: {
+      paste: (e: ClipboardEvent) => {
+        e.preventDefault()
+        fillText(e.clipboardData?.getData('text') ?? '')
+      },
+      // Password managers fill the field without a paste event.
       input: () => {
-        const parts = oneLine.value.trim().split(/\s+/).filter(Boolean)
-        if (parts.length >= PHRASE_LENGTH) {
-          fill(0, parts)
+        if (wordsFromText(oneLine.value).length >= PHRASE_LENGTH) {
+          fillText(oneLine.value)
           oneLine.value = ''
-          onChange?.(checkPhrase(inputs.map((x) => x.value)).ok)
         }
       },
     },
@@ -255,13 +280,29 @@ export function phraseInput(onChange?: (ok: boolean) => void): { el: HTMLElement
         on: {
           click: async () => {
             const got = await loadFromPasswords()
-            if (got) fill(0, got.split(/\s+/))
+            if (got) fillText(got)
           },
         },
       }, icon('lock', 20), S.key.fromVault)
     : null
+  const keyFile = h('input', { type: 'file', accept: '.txt,text/plain', class: 'file-input', id: 'key-file' }) as HTMLInputElement
+  keyFile.addEventListener('change', async () => {
+    const f = keyFile.files?.[0]
+    if (f) fillText(await f.text())
+    keyFile.value = ''
+  })
   return {
-    el: h('div', null, fromVault, oneLine, h('p', { class: 'muted' }, S.key.restorePaste), grid, list),
+    el: h('div', null,
+      h('div', { class: 'entry-tools' },
+        fromVault,
+        h('label', { class: 'btn', for: 'key-file' }, S.key.fromFile),
+        keyFile,
+      ),
+      oneLine,
+      h('p', { class: 'muted' }, S.key.restorePaste),
+      grid,
+      list,
+    ),
     read: () => {
       const res = checkPhrase(inputs.map((x) => x.value))
       if (!res.ok && res.reason === 'unknown' && res.position !== undefined) inputs[res.position].classList.add('bad')
@@ -269,6 +310,7 @@ export function phraseInput(onChange?: (ok: boolean) => void): { el: HTMLElement
     },
     count: () => inputs.filter((x) => x.value.trim()).length,
     clear: () => inputs.forEach((x) => (x.value = '')),
+    fillText: (text) => fillText(text),
   }
 }
 

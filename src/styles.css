@@ -144,6 +144,8 @@ h1:focus { outline: none; }
 .key-tools .row { flex-wrap: nowrap; gap: 8px; }
 .key-tools .row .btn { flex: 1 1 0; padding: 12px 10px; font-size: 16px; }
 .key-tools p { margin: 0; }
+.entry-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.entry-tools .btn { flex: 1 1 0; white-space: nowrap; }
 .vault:empty { display: none; }
 .one-line { width: 100%; min-height: 48px; margin: 10px 0 4px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; }
 

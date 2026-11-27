@@ -79,17 +79,20 @@ route(/^\/open$/, () => {
   onLeave(() => urls.forEach((u) => URL.revokeObjectURL(u)))
   const picker = h('input', { type: 'file', multiple: true, class: 'file-input', id: 'open-files' }) as HTMLInputElement
   const picked = h('p', { class: 'muted' }, S.open.pickHint)
-  picker.addEventListener('change', () => {
-    picked.textContent = picker.files?.length ? [...picker.files].map((f) => f.name).join(', ') : S.open.pickHint
-  })
   const entry = phraseInput()
+  const isKeyFile = (f: File) => f.name.toLowerCase().endsWith('.txt')
+  picker.addEventListener('change', async () => {
+    const files = [...(picker.files ?? [])]
+    picked.textContent = files.length ? files.map((f) => f.name).join(', ') : S.open.pickHint
+    for (const f of files.filter(isKeyFile)) entry.fillText(await f.text())
+  })
   const err = h('div', { class: 'error', role: 'alert' })
   const results = h('div', { class: 'results' })
   const run = h('button', { class: 'btn primary' }, S.open.run)
 
   run.addEventListener('click', async () => {
     err.replaceChildren()
-    const files = [...(picker.files ?? [])]
+    const files = [...(picker.files ?? [])].filter((f) => !isKeyFile(f))
     if (!files.length) {
       err.textContent = S.open.pickHint
       return

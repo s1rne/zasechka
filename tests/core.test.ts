@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { concatBytes, bytesToHex } from '@noble/hashes/utils.js'
 import { sha256 } from '@noble/hashes/sha2.js'
-import { checkPhrase, codeWords, generatePhrase, publicKeyFromSecret, secretKeyFromPhrase } from '../src/core/phrase.ts'
+import { checkPhrase, codeWords, generatePhrase, publicKeyFromSecret, secretKeyFromPhrase, wordsFromText } from '../src/core/phrase.ts'
 import { AgeEncryptor, ageDecrypt, ageIdentity, ageRecipient } from '../src/core/age.ts'
 import { parseProof, serializeProof, bitcoinAttestations } from '../src/core/ots.ts'
 import { decodeContainer, encodeHeader, encodeTrailer } from '../src/core/container.ts'
@@ -47,6 +47,15 @@ describe('phrase', () => {
     const p = generatePhrase()
     p[5] = 'xyzw'
     expect(checkPhrase(p)).toEqual({ ok: false, reason: 'unknown', position: 5 })
+  })
+
+  it('reads a key out of pasted text', () => {
+    const p = generatePhrase()
+    const file = `Ключ Засечки. Открывает все ваши записи. Храните отдельно от записей.\n\n${p.map((w, i) => `${i + 1}. ${w}`).join('\n')}\n`
+    expect(wordsFromText(file)).toEqual(p)
+    expect(wordsFromText(p.join(' '))).toEqual(p)
+    expect(wordsFromText(`мой ключ: ${p.map((w) => w.toUpperCase()).join(', ')}.`)).toEqual(p)
+    expect(wordsFromText(p.map((w) => w.slice(0, 4)).join('\n'))).toEqual(p)
   })
 
   it('derives the same key every time', () => {

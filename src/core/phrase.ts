@@ -21,6 +21,31 @@ export function lookupWord(input: string): number | undefined {
   return INDEX.get(w.slice(0, 4))
 }
 
+const FULL = new Set(WORDS)
+
+// Pulls the key out of pasted text: the numbered list from the key file, a line of
+// words, or words surrounded by other text.
+export function wordsFromText(text: string): string[] {
+  const numbered = [...text.matchAll(/^\s*(\d{1,2})\s*[.):]?\s*(\p{L}+)/gmu)]
+  if (numbered.length >= 2) {
+    return numbered.sort((x, y) => Number(x[1]) - Number(y[1])).map((m) => normalizeWord(m[2]))
+  }
+  const tokens = (text.match(/\p{L}+/gu) ?? []).map(normalizeWord)
+  const exact = tokens.filter((t) => FULL.has(t))
+  const loose = tokens.flatMap((t) => {
+    const i = lookupWord(t)
+    return i === undefined ? [] : [WORDS[i]]
+  })
+  // Ordinary words around the key can be in the list too; the checksum finds the key.
+  for (const found of [exact, loose]) {
+    for (let at = 0; at + PHRASE_LENGTH <= found.length; at++) {
+      const key = found.slice(at, at + PHRASE_LENGTH)
+      if (checkPhrase(key).ok) return key
+    }
+  }
+  return exact.length >= PHRASE_LENGTH ? exact : loose
+}
+
 export function suggest(input: string, limit = 4): string[] {
   const w = normalizeWord(input)
   if (!w) return []
