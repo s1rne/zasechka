@@ -1,0 +1,117 @@
+import { test, expect, type Page } from '@playwright/test'
+import { readFileSync, mkdirSync, copyFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+const shots = 'test-results/shots'
+mkdirSync(shots, { recursive: true })
+const shot = (page: Page, name: string, fullPage = true) => page.screenshot({ path: join(shots, `${name}.png`), fullPage })
+
+test('key, record, save, open, check', async ({ page }, info) => {
+  await page.goto('./')
+  await expect(page.getByRole('heading', { name: 'Засечка', exact: true })).toBeVisible()
+  await shot(page, '01-welcome')
+
+  for (let i = 2; i <= 4; i++) {
+    await page.getByRole('button', { name: 'Дальше' }).click()
+    await page.waitForTimeout(350)
+    await shot(page, `01-welcome-${i}`)
+  }
+  await page.getByRole('button', { name: 'Начать' }).click()
+  await shot(page, '02-key-choose')
+  await page.getByRole('link', { name: 'Создать ключ' }).click()
+  await expect(page.locator('.words .w')).toHaveCount(13)
+  const words = await page.locator('.words .w').allTextContents()
+  expect(words).toHaveLength(13)
+  await shot(page, '03-key-new')
+
+  await page.getByRole('button', { name: 'Скопировать' }).click()
+  await expect(page.getByRole('button', { name: 'Скопировано' })).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(words.join(' '))
+  const [keyFile] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Скачать', exact: true }).click()])
+  expect(readFileSync(await keyFile.path()).toString()).toContain(`13. ${words[12]}`)
+  await page.getByRole('button', { name: 'Сохранить в пароли телефона' }).click()
+  await expect(page.locator('.vault')).not.toBeEmpty()
+  await shot(page, '03-key-vault')
+  await page.getByRole('link', { name: 'Ключ сохранён' }).click()
+  await shot(page, '04-key-check')
+  for (let i = 0; i < 1; i++) {
+    const q = await page.locator('.quiz-q').textContent()
+    const n = Number(q!.match(/\d+/)![0])
+    if (i === 0) {
+      const wrong = page.locator('.choice').filter({ hasNotText: new RegExp(`^${words[n - 1]}$`) }).first()
+      await wrong.click()
+      await expect(page.locator('.quiz-msg')).not.toBeEmpty()
+      await shot(page, '05-key-check-wrong')
+    }
+    await page.locator('.choice', { hasText: new RegExp(`^${words[n - 1]}$`) }).click()
+  }
+  await expect(page.getByRole('heading', { name: 'Ключ готов' })).toBeVisible()
+  await shot(page, '06-key-done')
+  await page.getByRole('link', { name: 'Записать первое видео' }).click()
+  await shot(page, '08-rec-ask')
+  await page.getByRole('button', { name: 'Включить камеру' }).click()
+  await expect(page.locator('.codewords-list span')).toHaveCount(4, { timeout: 30_000 })
+  const code = await page.locator('.codewords-list span').allTextContents()
+  await page.waitForTimeout(800)
+  await shot(page, '09-rec-preview', false)
+  await page.getByRole('button', { name: 'Начать запись' }).click()
+  await page.waitForTimeout(4000)
+  await shot(page, '10-rec-recording', false)
+  await page.getByRole('button', { name: 'Закончить' }).click()
+  await expect(page.getByText('Файл заперт вашим ключом')).toBeVisible({ timeout: 40_000 })
+  await shot(page, '11-rec-sealed')
+
+  await expect(page.getByRole('heading', { name: 'Сохраните файл' })).toBeVisible({ timeout: 10_000 })
+  await shot(page, '12-save')
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Сохранить на телефон' }).click()])
+  const agePath = info.outputPath(dl.suggestedFilename())
+  await dl.saveAs(agePath)
+  expect(dl.suggestedFilename()).toMatch(/^zasechka-\d{4}-\d{2}-\d{2}-\d{4}\.age$/)
+  expect(readFileSync(agePath).subarray(0, 21).toString()).toBe('age-encryption.org/v1')
+
+  await page.getByRole('button', { name: 'Готово' }).click()
+  await shot(page, '13-save-confirm')
+  await page.getByRole('button', { name: 'Стереть копию' }).click()
+  await expect(page.getByRole('heading', { name: 'Запись' })).toBeVisible()
+  await shot(page, '14-detail')
+  await page.getByRole('link', { name: 'Назад' }).click()
+  await shot(page, '15-home-list')
+  await page.goto('./#/about')
+  await shot(page, '15-about')
+  await page.goto('./#/')
+
+  await page.getByRole('link', { name: 'Открыть свою запись' }).click()
+  await page.locator('#open-files').setInputFiles(agePath)
+  await page.getByPlaceholder('Или вставьте ключ одной строкой').fill(words.join(' '))
+  await expect(page.locator('.words.entry input').nth(12)).toHaveValue(words[12])
+  await shot(page, '16-open-filled')
+  await page.getByRole('button', { name: 'Открыть' }).click()
+  await expect(page.locator('.opened video')).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('.opened')).toContainText(code.join(', '))
+  await shot(page, '17-open-result')
+  const [zip] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Скачать пакет для проверки' }).click()])
+  const zipPath = info.outputPath(zip.suggestedFilename())
+  await zip.saveAs(zipPath)
+
+  await page.goto('./#/check')
+  await page.locator('#check-files').setInputFiles(zipPath)
+  await expect(page.locator('.verdict-title')).toBeVisible({ timeout: 60_000 })
+  await expect(page.locator('.verdict-title')).toHaveText('Подтверждение ещё не пришло')
+  await expect(page.locator('.checks')).toContainText('Видео совпадает с отпечатком')
+  await shot(page, '18-check-pending')
+
+  copyFileSync(zipPath, join(shots, 'package.zip'))
+  copyFileSync(agePath, join(shots, 'record.age'))
+  writeFileSync(join(shots, 'words.txt'), words.join(' '))
+})
+
+test('check a confirmed proof', async ({ page }, info) => {
+  const video = info.outputPath('hello.mp4')
+  const ots = info.outputPath('hello.mp4.ots')
+  copyFileSync('tests/fixtures/hello-world.txt', video)
+  copyFileSync('tests/fixtures/hello-world.txt.ots', ots)
+  await page.goto('./#/check')
+  await page.locator('#check-files').setInputFiles([video, ots])
+  await expect(page.locator('.verdict-title')).toHaveText('Запись существовала не позже 28 мая 2015, 18:41 (UTC+3)', { timeout: 60_000 })
+  await shot(page, '19-check-confirmed')
+})
