@@ -38,9 +38,9 @@ Verification does not prove that the words are sincere or were said without pres
 - **The phone does not hold the key.** The device stores only the public key (the "lock"). It can encrypt a new recording but cannot open an old one. A seized phone gives no access to recordings, even under forensic analysis.
 - **The unencrypted video is not stored anywhere.** The browser delivers the recording in one-second chunks. Each chunk is hashed, encrypted and written at once, and the original chunk is discarded.
 - **Only the fingerprint goes online,** mixed with a random number. It cannot be used to recover the video or to link it to you.
-- **Works without the site.** If the address is blocked, Zasechka installed on the home screen keeps working offline. If the site disappears completely, the standard [age](https://age-encryption.org) tool opens the files, and the official OpenTimestamps client verifies the timestamps (see below).
+- **Works without the site.** Zasechka installed on the home screen works offline. If the site disappears completely, the standard [age](https://age-encryption.org) tool opens the files, and the official OpenTimestamps client verifies the timestamps (see below).
 
-What your internet provider sees: requests to the OpenTimestamps servers (`*.opentimestamps.org`, `*.eternitywall.com`) and to block explorers (`mempool.space`, `blockstream.info`). It does not see the content. If you need to hide this too, open the site in Tor Browser.
+What your internet provider sees: requests to the OpenTimestamps servers (`*.opentimestamps.org`, `*.eternitywall.com`) and to block explorers (`mempool.space`, `blockstream.info`). It does not see the content.
 
 ## Open a recording without the site
 

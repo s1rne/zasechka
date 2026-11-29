@@ -16,7 +16,7 @@ export const en: Strings = {
       { title: 'You keep the video', text: 'After recording, Zasechka gives you a locked file. You put it in cloud storage, Telegram or on a USB drive. We have no server, and only your key can open the file.' },
     ],
     usesTitle: 'For example',
-    uses: ['your opinion', 'a witness account', 'credit for an idea', 'a promise'],
+    uses: ['a rental move-in', 'credit for an idea', 'an agreement', 'a video diary'],
     next: 'Next',
     otherLang: 'Русский',
     skip: 'Skip',
@@ -77,7 +77,7 @@ export const en: Strings = {
     check: 'Check someone else’s recording',
     settings: 'Settings',
     about: 'Why you can trust it',
-    install: 'Install Zasechka as an app. It will then open without internet, even if the website gets blocked.',
+    install: 'Install Zasechka as an app. It will then open without internet too.',
     installButton: 'Install',
     installIos: 'In Safari, tap Share, then Add to Home Screen.',
     installLater: 'Not now',
@@ -245,7 +245,7 @@ export const en: Strings = {
         'Zasechka installed as an app will keep working without internet. The code is open on GitHub, and anyone can host it. The standard age program opens the files, and the official OpenTimestamps program checks the timestamps.',
       ]],
       ['What your internet provider sees', [
-        'That your device connects to the timestamp servers and to websites with Bitcoin data. It does not see the video. If you need to hide even that, open Zasechka in Tor Browser.',
+        'That your device connects to the timestamp servers and to websites with Bitcoin data. It does not see the video.',
       ]],
       ['Why it is free', [
         'There are no servers, so there is nothing to pay for. There are no ads or trackers either.',
