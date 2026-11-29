@@ -257,6 +257,12 @@ export const en: Strings = {
     source: 'Source code and format description',
   },
 
+  support: {
+    text: 'Zasechka is free. If you want to support its development, you can send the author any amount.',
+    link: 'Support the author',
+    url: 'https://yoomoney.ru/to/4100118164674436',
+  },
+
   update: {
     text: 'A new version of Zasechka is available.',
     button: 'Update',

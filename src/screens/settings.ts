@@ -74,6 +74,7 @@ route(/^\/settings$/, () => {
       h('p', { class: 'muted' }, T.buildHint),
       __BUILD__.repo ? h('p', null, h('a', { href: __BUILD__.repo, rel: 'noopener' }, T.source)) : null,
     ),
+    h('section', { class: 'support' }, h('p', { class: 'muted' }, app.S.support.text), h('p', null, h('a', { href: app.S.support.url, rel: 'noopener', target: '_blank' }, app.S.support.link))),
   )
 })
 
@@ -82,5 +83,6 @@ route(/^\/about$/, () => {
   return page({ title: S.about.title, back: '/', className: 'about' },
     ...S.about.sections.map(([title, paras]) => h('section', null, h('h2', null, title), ...paras.map((p) => h('p', null, p)))),
     __BUILD__.repo ? h('p', null, h('a', { href: __BUILD__.repo, rel: 'noopener' }, S.about.source)) : null,
+    h('section', { class: 'support' }, h('p', { class: 'muted' }, S.support.text), h('p', null, h('a', { href: S.support.url, rel: 'noopener', target: '_blank' }, S.support.link))),
   )
 })

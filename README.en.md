@@ -86,6 +86,10 @@ src/sw.js      offline mode
 tools/         opening recordings without the site
 ```
 
+## Support
+
+Zasechka is free. If you want to support its development, you can send the author any amount: https://yoomoney.ru/to/4100118164674436
+
 ## License
 
 © 2026 s1rne. Licensed under [CC BY-NC-SA 4.0](LICENSE): attribution, non-commercial, share-alike.
